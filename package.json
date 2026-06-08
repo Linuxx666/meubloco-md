@@ -1,0 +1,61 @@
+{
+  "name": "bloco-md",
+  "version": "1.0.0",
+  "description": "Bloco de notas moderno com suporte a Markdown, checklists, screenshots e mais.",
+  "main": "main.js",
+  "author": "Bloco.md",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win",
+    "build:portable": "electron-builder --win portable",
+    "build:all": "electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.blocomd.app",
+    "productName": "Bloco.md",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Bloco.md",
+      "installerLanguages": [
+        "pt_BR",
+        "en_US"
+      ],
+      "language": "1046"
+    },
+    "portable": {
+      "artifactName": "BlocoMD-Portable-${version}.exe"
+    }
+  },
+  "dependencies": {
+    "git": "^0.1.5"
+  }
+}

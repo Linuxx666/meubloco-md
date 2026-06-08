@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>meubloco.md</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a1a1e;
+    --surface: #232328;
+    --surface-hover: #2a2a30;
+    --border: #333338;
+    --text: #e4e4e8;
+    --text-dim: #8b8b95;
+    --accent: #7c6aef;
+    --accent-hover: #8d7ef5;
+    --accent-glow: rgba(124, 106, 239, 0.15);
+    --green: #4ade80;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --blue: #60a5fa;
+    --highlight-yellow: rgba(251, 191, 36, 0.25);
+    --highlight-green: rgba(74, 222, 128, 0.2);
+    --highlight-blue: rgba(96, 165, 250, 0.2);
+    --highlight-red: rgba(248, 113, 113, 0.2);
+    --scrollbar: #333338;
+    --scrollbar-hover: #444;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
+
+  /* ─── HEADER ─── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 28px;
+    height: 28px;
+    background: var(--accent);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+
+  .logo-text span { color: var(--accent); }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .header-btn {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    padding: 7px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+
+  .header-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  .header-btn svg { width: 16px; height: 16px; }
+
+  /* ─── TABS ─── */
+  .tabs-bar {
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    overflow-x: auto;
+    gap: 2px;
+  }
+
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-dim);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+    position: relative;
+  }
+
+  .tab:hover { color: var(--text); }
+
+  .tab.active {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0;
+    transition: 0.15s;
+  }
+
+  .tab.unsaved .dot { opacity: 1; }
+
+  .tab-close {
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    opacity: 0;
+    transition: 0.15s;
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .tab:hover .tab-close { opacity: 0.5; }
+  .tab-close:hover { opacity: 1 !important; background: var(--surface-hover); }
+
+  .tab-rename {
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    opacity: 0;
+    transition: 0.15s;
+    cursor: pointer;
+  }
+
+  .tab:hover .tab-rename { opacity: 0.5; }
+  .tab-rename:hover { opacity: 1 !important; background: var(--surface-hover); }
+  .tab-rename svg { width: 11px; height: 11px; }
+
+  .tab-name-input {
+    background: var(--surface-hover);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    padding: 1px 6px;
+    border-radius: 4px;
+    outline: none;
+    width: 120px;
+  }
+
+  .tab-add {
+    padding: 8px;
+    color: var(--text-dim);
+    cursor: pointer;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.15s;
+    flex-shrink: 0;
+  }
+
+  .tab-add:hover { background: var(--surface-hover); color: var(--text); }
+
+  /* ─── TOOLBAR ─── */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    padding: 6px 16px;
+    gap: 2px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    user-select: none;
+  }
+
+  .tool-btn {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.12s;
+    position: relative;
+  }
+
+  .tool-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  .tool-btn.active {
+    background: var(--accent-glow);
+    color: var(--accent);
+  }
+
+  .tool-btn svg { width: 17px; height: 17px; }
+
+  .tool-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--border);
+    margin: 0 6px;
+  }
+
+  .tool-btn[data-tooltip]:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #111;
+    color: var(--text);
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    z-index: 99;
+    pointer-events: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* Highlight dropdown */
+  .highlight-dropdown {
+    position: absolute;
+    top: 40px;
+    left: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px;
+    display: none;
+    flex-direction: column;
+    gap: 3px;
+    z-index: 100;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  .highlight-dropdown.show { display: flex; }
+
+  .highlight-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-dim);
+    transition: 0.1s;
+    border: none;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .highlight-option:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  .highlight-swatch {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+  }
+
+  /* ─── EDITOR ─── */
+  .editor-container {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    position: relative;
+  }
+
+  .line-gutter {
+    width: 48px;
+    flex-shrink: 0;
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+    overflow: hidden;
+    position: relative;
+    user-select: none;
+  }
+
+  .line-gutter-inner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 20px 0;
+  }
+
+  .line-gutter-num {
+    height: 26.25px; /* matches 15px * 1.75 line-height */
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    opacity: 0.35;
+    transition: opacity 0.1s;
+  }
+
+  .line-gutter-num:nth-child(5n) {
+    opacity: 0.5;
+  }
+
+  .editor {
+    flex: 1;
+    padding: 20px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--text);
+    outline: none;
+    overflow-y: auto;
+    overflow-x: hidden;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+
+  .editor:empty::before {
+    content: attr(data-placeholder);
+    color: var(--text-dim);
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .editor h1 {
+    font-size: 26px;
+    font-weight: 700;
+    margin: 8px 0 4px;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .editor h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 6px 0 2px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .editor h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 4px 0 2px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .editor ul, .editor ol {
+    padding-left: 24px;
+    margin: 4px 0;
+  }
+
+  .editor li { margin: 2px 0; }
+
+  .editor blockquote {
+    border-left: 3px solid var(--accent);
+    padding-left: 16px;
+    margin: 8px 0;
+    color: var(--text-dim);
+    font-style: italic;
+  }
+
+  .editor code {
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(124, 106, 239, 0.1);
+    color: var(--accent-hover);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+
+  .editor pre {
+    background: #1e1e22;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 8px 0;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .editor pre code {
+    background: none;
+    padding: 0;
+    color: var(--text);
+  }
+
+  .editor hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 16px 0;
+  }
+
+  .editor a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: rgba(124, 106, 239, 0.3);
+    text-underline-offset: 3px;
+  }
+
+  .editor img {
+    max-width: 100%;
+    border-radius: 8px;
+    display: block;
+    cursor: pointer;
+    transition: outline 0.15s;
+  }
+
+  /* ─── IMAGE WRAPPER ─── */
+  .img-wrapper {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    transition: border-color 0.15s;
+    line-height: 0;
+  }
+
+  .img-wrapper:hover { border-color: var(--accent); }
+  .img-wrapper.selected { border-color: var(--accent); }
+
+  .img-wrapper img {
+    margin: 0;
+    border: none;
+    border-radius: 6px;
+  }
+
+  .img-wrapper[data-size="small"] { width: 25%; }
+  .img-wrapper[data-size="medium"] { width: 50%; }
+  .img-wrapper[data-size="large"] { width: 75%; }
+  .img-wrapper[data-size="full"] { width: 100%; }
+
+  .img-controls {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: none;
+    gap: 3px;
+    z-index: 10;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  }
+
+  .img-wrapper:hover .img-controls,
+  .img-wrapper.selected .img-controls {
+    display: flex;
+  }
+
+  .img-ctrl-btn {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    padding: 5px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    transition: all 0.12s;
+    white-space: nowrap;
+  }
+
+  .img-ctrl-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  .img-ctrl-btn.active {
+    background: var(--accent-glow);
+    color: var(--accent);
+  }
+
+  .img-ctrl-btn.danger:hover {
+    background: rgba(248, 113, 113, 0.15);
+    color: var(--red);
+  }
+
+  .img-ctrl-divider {
+    width: 1px;
+    background: var(--border);
+    margin: 2px 2px;
+  }
+
+  /* Checklist styles */
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 3px 0;
+    line-height: 1.75;
+  }
+
+  .checklist-item input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 5px;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .checklist-item input[type="checkbox"]:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .checklist-item input[type="checkbox"]:checked::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 5px;
+    width: 4px;
+    height: 8px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .checklist-item .check-text { flex: 1; outline: none; }
+  .checklist-item input:checked + .check-text {
+    text-decoration: line-through;
+    color: var(--text-dim);
+  }
+
+  /* Highlight marks */
+  mark[data-color="yellow"] { background: var(--highlight-yellow); border-radius: 2px; padding: 1px 0; }
+  mark[data-color="green"] { background: var(--highlight-green); border-radius: 2px; padding: 1px 0; }
+  mark[data-color="blue"] { background: var(--highlight-blue); border-radius: 2px; padding: 1px 0; }
+  mark[data-color="red"] { background: var(--highlight-red); border-radius: 2px; padding: 1px 0; }
+
+  /* ─── STATUS BAR ─── */
+  .statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 16px;
+    font-size: 11px;
+    color: var(--text-dim);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+    user-select: none;
+  }
+
+  .statusbar-left, .statusbar-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    display: inline-block;
+  }
+
+  /* ─── CONTEXT MENU ─── */
+  .context-menu {
+    position: fixed;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px;
+    min-width: 180px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    z-index: 200;
+    display: none;
+  }
+
+  .context-menu.show { display: block; }
+
+  .ctx-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-dim);
+    transition: 0.1s;
+    border: none;
+    background: none;
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .ctx-item:hover { background: var(--surface-hover); color: var(--text); }
+  .ctx-item .shortcut { margin-left: auto; font-size: 11px; opacity: 0.5; font-family: 'JetBrains Mono', monospace; }
+  .ctx-divider { height: 1px; background: var(--border); margin: 4px 6px; }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    opacity: 0;
+    transition: all 0.3s ease;
+    pointer-events: none;
+    z-index: 300;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ─── WORD COUNT MODAL ─── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 400;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    min-width: 300px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .modal h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .modal-stat {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .modal-stat:last-child { border: none; }
+  .modal-stat span:first-child { color: var(--text-dim); }
+  .modal-stat span:last-child { font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+
+  .modal-close {
+    margin-top: 16px;
+    width: 100%;
+    padding: 10px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: 0.15s;
+  }
+
+  .modal-close:hover { background: var(--accent-hover); }
+
+  /* Focus mode */
+  body.focus-mode .tabs-bar,
+  body.focus-mode .toolbar,
+  body.focus-mode .line-gutter { display: none; }
+  body.focus-mode .header { opacity: 0.4; transition: 0.3s; }
+  body.focus-mode .header:hover { opacity: 1; }
+  body.focus-mode .editor { padding: 40px 80px; max-width: 800px; margin: 0 auto; }
+
+  /* ─── PIN MODE ─── */
+  .pin-btn.pinned { background: var(--accent-glow); color: var(--accent); }
+  .pin-btn.pinned svg { transform: rotate(45deg); }
+
+  body.pin-mode .tabs-bar,
+  body.pin-mode .line-gutter,
+  body.pin-mode .statusbar { display: none; }
+
+  body.pin-mode .header {
+    padding: 6px 10px;
+    -webkit-app-region: drag;
+    cursor: grab;
+  }
+
+  body.pin-mode .header-actions { -webkit-app-region: no-drag; }
+  body.pin-mode .header .logo-text { font-size: 13px; }
+  body.pin-mode .header .logo-icon { width: 22px; height: 22px; font-size: 11px; border-radius: 5px; }
+
+  /* Hide non-essential header buttons in pin mode */
+  body.pin-mode .header-btn:not(.pin-btn) { display: none; }
+  body.pin-mode .pin-label { display: none; }
+
+  /* Compact toolbar */
+  body.pin-mode .toolbar {
+    padding: 4px 8px;
+    gap: 1px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+
+  body.pin-mode .tool-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 5px;
+  }
+
+  body.pin-mode .tool-btn svg { width: 14px; height: 14px; }
+  body.pin-mode .tool-divider { height: 16px; margin: 0 3px; }
+
+  body.pin-mode .editor {
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  body.pin-mode .editor h1 { font-size: 18px; }
+  body.pin-mode .editor h2 { font-size: 15px; }
+  body.pin-mode .editor h3 { font-size: 13px; }
+
+  body.pin-mode .editor img { border-radius: 4px; }
+  body.pin-mode .img-wrapper { border-radius: 4px; }
+
+  /* Subtle top-border glow when pinned */
+  body.pin-mode::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent, var(--accent));
+    opacity: 0.6;
+    z-index: 999;
+  }
+
+  body.pin-mode .editor-container { border-radius: 0; }
+  body.pin-mode .header { border-bottom: 1px solid rgba(124, 106, 239, 0.15); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .editor { animation: fadeIn 0.3s ease; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">MB</div>
+    <div class="logo-text">meubloco<span>.md</span></div>
+  </div>
+  <div class="header-actions">
+    <button class="header-btn pin-btn" id="pinBtn" onclick="togglePin()" data-tooltip="Pinar na tela">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5M9.5 2.1L6 6.6C5.4 7.4 5.8 8.5 6.7 8.8l2.8.9c.3.1.5.3.6.6l.9 2.8c.3.9 1.4 1.3 2.2.7L17.6 10c.9-.6 1-1.8.3-2.6L14.2 3.1c-.6-.8-1.8-.9-2.6-.3l-2.1 1.3z"/></svg>
+      <span class="pin-label">Pinar</span>
+    </button>
+    <button class="header-btn" onclick="toggleFocusMode()" data-tooltip="Modo foco">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>
+      Foco
+    </button>
+    <button class="header-btn" onclick="showWordCount()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 5h6"/></svg>
+      Stats
+    </button>
+    <button class="header-btn" onclick="exportAsMarkdown()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      Exportar .md
+    </button>
+    <button class="header-btn" onclick="exportAsHTML()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      Exportar .html
+    </button>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-bar" id="tabsBar">
+  <div class="tab active" data-id="1" onclick="switchTab(1)">
+    <span class="dot"></span>
+    Sem título
+    <span class="tab-close" onclick="event.stopPropagation(); closeTab(1)">×</span>
+  </div>
+  <div class="tab-add" onclick="addTab()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar" id="toolbar">
+  <!-- Text format -->
+  <button class="tool-btn" onclick="execCmd('bold')" data-tooltip="Negrito (Ctrl+B)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 4h8a4 4 0 014 4 4 4 0 01-4 4H6zM6 12h9a4 4 0 014 4 4 4 0 01-4 4H6z"/></svg>
+  </button>
+  <button class="tool-btn" onclick="execCmd('italic')" data-tooltip="Itálico (Ctrl+I)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg>
+  </button>
+  <button class="tool-btn" onclick="execCmd('underline')" data-tooltip="Sublinhado (Ctrl+U)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v7a6 6 0 006 6 6 6 0 006-6V3"/><line x1="4" y1="21" x2="20" y2="21"/></svg>
+  </button>
+  <button class="tool-btn" onclick="execCmd('strikeThrough')" data-tooltip="Tachado">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4H9a3 3 0 00-3 3v0a3 3 0 003 3h6a3 3 0 010 6H8"/><line x1="4" y1="12" x2="20" y2="12"/></svg>
+  </button>
+
+  <div class="tool-divider"></div>
+
+  <!-- Headings -->
+  <button class="tool-btn" onclick="formatHeading('h1')" data-tooltip="Título H1">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><text x="3" y="18" font-size="16" font-weight="700" font-family="sans-serif" fill="currentColor" stroke="none">H1</text></svg>
+  </button>
+  <button class="tool-btn" onclick="formatHeading('h2')" data-tooltip="Título H2">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><text x="3" y="18" font-size="16" font-weight="700" font-family="sans-serif" fill="currentColor" stroke="none">H2</text></svg>
+  </button>
+  <button class="tool-btn" onclick="formatHeading('h3')" data-tooltip="Título H3">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><text x="3" y="18" font-size="16" font-weight="700" font-family="sans-serif" fill="currentColor" stroke="none">H3</text></svg>
+  </button>
+
+  <div class="tool-divider"></div>
+
+  <!-- Lists -->
+  <button class="tool-btn" onclick="execCmd('insertUnorderedList')" data-tooltip="Lista">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="5" cy="6" r="1.5" fill="currentColor"/><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="5" cy="18" r="1.5" fill="currentColor"/></svg>
+  </button>
+  <button class="tool-btn" onclick="execCmd('insertOrderedList')" data-tooltip="Lista numerada">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="10" y1="6" x2="20" y2="6"/><line x1="10" y1="12" x2="20" y2="12"/><line x1="10" y1="18" x2="20" y2="18"/><text x="3" y="9" font-size="9" fill="currentColor" stroke="none" font-family="sans-serif">1</text><text x="3" y="15" font-size="9" fill="currentColor" stroke="none" font-family="sans-serif">2</text><text x="3" y="21" font-size="9" fill="currentColor" stroke="none" font-family="sans-serif">3</text></svg>
+  </button>
+  <button class="tool-btn" onclick="insertChecklist()" data-tooltip="Checklist">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="6" height="6" rx="1"/><path d="M5 8l1.5 1.5L9 6"/><line x1="13" y1="8" x2="21" y2="8"/><rect x="3" y="13" width="6" height="6" rx="1"/><line x1="13" y1="16" x2="21" y2="16"/></svg>
+  </button>
+
+  <div class="tool-divider"></div>
+
+  <!-- Highlight -->
+  <div style="position: relative;">
+    <button class="tool-btn" onclick="toggleHighlightDropdown()" data-tooltip="Grifo / Highlight">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    </button>
+    <div class="highlight-dropdown" id="highlightDropdown">
+      <button class="highlight-option" onclick="applyHighlight('yellow')">
+        <span class="highlight-swatch" style="background:var(--highlight-yellow);border:1px solid rgba(251,191,36,0.4)"></span>
+        Amarelo
+      </button>
+      <button class="highlight-option" onclick="applyHighlight('green')">
+        <span class="highlight-swatch" style="background:var(--highlight-green);border:1px solid rgba(74,222,128,0.3)"></span>
+        Verde
+      </button>
+      <button class="highlight-option" onclick="applyHighlight('blue')">
+        <span class="highlight-swatch" style="background:var(--highlight-blue);border:1px solid rgba(96,165,250,0.3)"></span>
+        Azul
+      </button>
+      <button class="highlight-option" onclick="applyHighlight('red')">
+        <span class="highlight-swatch" style="background:var(--highlight-red);border:1px solid rgba(248,113,113,0.3)"></span>
+        Vermelho
+      </button>
+      <button class="highlight-option" onclick="removeHighlight()">
+        <span class="highlight-swatch" style="background:transparent;border:1px dashed var(--border)"></span>
+        Remover
+      </button>
+    </div>
+  </div>
+
+  <div class="tool-divider"></div>
+
+  <!-- Block elements -->
+  <button class="tool-btn" onclick="insertBlockquote()" data-tooltip="Citação">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V21zM15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
+  </button>
+  <button class="tool-btn" onclick="insertCode()" data-tooltip="Código">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+  </button>
+  <button class="tool-btn" onclick="insertHR()" data-tooltip="Linha divisória">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/></svg>
+  </button>
+
+  <div class="tool-divider"></div>
+
+  <!-- Image / link -->
+  <button class="tool-btn" onclick="insertImage()" data-tooltip="Inserir imagem">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+  </button>
+  <button class="tool-btn" onclick="insertLink()" data-tooltip="Inserir link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+  </button>
+</div>
+
+<!-- EDITOR -->
+<div class="editor-container">
+  <div class="line-gutter" id="lineGutter">
+    <div class="line-gutter-inner" id="lineGutterInner"></div>
+  </div>
+  <div
+    class="editor"
+    id="editor"
+    contenteditable="true"
+    spellcheck="true"
+    data-placeholder="Comece a escrever... Cole screenshots com Ctrl+V"
+  ></div>
+</div>
+
+<!-- STATUS BAR -->
+<div class="statusbar">
+  <div class="statusbar-left">
+    <span><span class="status-dot"></span></span>
+    <span id="statusWords">0 palavras</span>
+    <span id="statusChars">0 caracteres</span>
+  </div>
+  <div class="statusbar-right">
+    <span>UTF-8</span>
+    <span>Markdown</span>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- WORD COUNT MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="this.classList.remove('show')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3>Estatísticas do Documento</h3>
+    <div class="modal-stat"><span>Palavras</span><span id="modalWords">0</span></div>
+    <div class="modal-stat"><span>Caracteres</span><span id="modalChars">0</span></div>
+    <div class="modal-stat"><span>Caracteres (sem espaço)</span><span id="modalCharsNoSpace">0</span></div>
+    <div class="modal-stat"><span>Parágrafos</span><span id="modalParagraphs">0</span></div>
+    <div class="modal-stat"><span>Linhas</span><span id="modalLines">0</span></div>
+    <div class="modal-stat"><span>Tempo de leitura</span><span id="modalReadTime">0 min</span></div>
+    <button class="modal-close" onclick="document.getElementById('modalOverlay').classList.remove('show')">Fechar</button>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───
+let tabs = [{ id: 1, name: 'Sem título', content: '', unsaved: false }];
+let activeTab = 1;
+let tabCounter = 1;
+
+const editor = document.getElementById('editor');
+
+// ─── HELPER: find the closest block ancestor of the current selection ───
+function getActiveBlock() {
+  const sel = window.getSelection();
+  if (!sel.rangeCount) return null;
+  let node = sel.anchorNode;
+  if (node.nodeType === 3) node = node.parentElement;
+  while (node && node !== editor) {
+    const tag = node.tagName;
+    if (['H1','H2','H3','BLOCKQUOTE','PRE','UL','OL','LI'].includes(tag)) return node;
+    if (node.classList && node.classList.contains('checklist-item')) return node;
+    node = node.parentElement;
+  }
+  return null;
+}
+
+// ─── HELPER: place cursor at start of an element ───
+function placeCursorAtStart(el) {
+  const sel = window.getSelection();
+  const range = document.createRange();
+  range.setStart(el, 0);
+  range.collapse(true);
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+// ─── HELPER: escape a block — insert a normal <div><br></div> after it and move cursor there ───
+function escapeBlock(blockEl) {
+  const p = document.createElement('div');
+  p.innerHTML = '<br>';
+  blockEl.after(p);
+  placeCursorAtStart(p);
+  editor.focus();
+}
+
+// ─── TABS ───
+function renderTabs() {
+  const bar = document.getElementById('tabsBar');
+  const addBtn = bar.querySelector('.tab-add');
+  bar.querySelectorAll('.tab').forEach(t => t.remove());
+
+  tabs.forEach(tab => {
+    const el = document.createElement('div');
+    el.className = `tab ${tab.id === activeTab ? 'active' : ''} ${tab.unsaved ? 'unsaved' : ''}`;
+    el.dataset.id = tab.id;
+    el.onclick = () => switchTab(tab.id);
+    el.innerHTML = `
+      <span class="dot"></span>
+      <span class="tab-name">${tab.name}</span>
+      <span class="tab-rename" onclick="event.stopPropagation(); renameTab(${tab.id})" title="Renomear">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.85 0 114 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+      </span>
+      <span class="tab-close" onclick="event.stopPropagation(); closeTab(${tab.id})">×</span>
+    `;
+    bar.insertBefore(el, addBtn);
+  });
+}
+
+function renameTab(id) {
+  const tab = tabs.find(t => t.id === id);
+  if (!tab) return;
+
+  const tabEl = document.querySelector(`.tab[data-id="${id}"]`);
+  if (!tabEl) return;
+
+  const nameSpan = tabEl.querySelector('.tab-name');
+  const currentName = tab.name;
+
+  // Replace the name span with an input
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'tab-name-input';
+  input.value = currentName;
+  nameSpan.replaceWith(input);
+  input.focus();
+  input.select();
+
+  function finishRename() {
+    const newName = input.value.trim() || currentName;
+    tab.name = newName;
+    renderTabs();
+  }
+
+  input.addEventListener('blur', finishRename);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+    if (e.key === 'Escape') { input.value = currentName; input.blur(); }
+  });
+  input.addEventListener('click', (e) => e.stopPropagation());
+}
+
+function switchTab(id) {
+  const current = tabs.find(t => t.id === activeTab);
+  if (current) current.content = editor.innerHTML;
+  activeTab = id;
+  const tab = tabs.find(t => t.id === id);
+  if (tab) editor.innerHTML = tab.content;
+  renderTabs();
+  updateStats();
+  reattachImageWrappers();
+}
+
+function addTab() {
+  tabCounter++;
+  const tab = { id: tabCounter, name: 'Sem título', content: '', unsaved: false };
+  tabs.push(tab);
+  switchTab(tab.id);
+  showToast('Nova aba criada');
+}
+
+function closeTab(id) {
+  if (tabs.length === 1) return;
+  tabs = tabs.filter(t => t.id !== id);
+  if (activeTab === id) switchTab(tabs[tabs.length - 1].id);
+  else renderTabs();
+}
+
+// ─── COMMANDS ───
+function execCmd(cmd, value = null) {
+  document.execCommand(cmd, false, value);
+  editor.focus();
+  markUnsaved();
+}
+
+// ─── HEADINGS: toggle — click again to revert to normal paragraph ───
+function formatHeading(tag) {
+  const block = getActiveBlock();
+  if (block && block.tagName === tag.toUpperCase()) {
+    // Already this heading → revert to normal div
+    document.execCommand('formatBlock', false, '<div>');
+  } else {
+    document.execCommand('formatBlock', false, `<${tag}>`);
+  }
+  editor.focus();
+  markUnsaved();
+}
+
+// ─── CHECKLIST ───
+function insertChecklist() {
+  // Check if we're already inside a checklist item → escape it
+  const block = getActiveBlock();
+  if (block && block.classList && block.classList.contains('checklist-item')) {
+    escapeBlock(block);
+    markUnsaved();
+    return;
+  }
+
+  const item = document.createElement('div');
+  item.className = 'checklist-item';
+  item.innerHTML = `<input type="checkbox" onchange="markUnsaved()"><span class="check-text" contenteditable="true"></span>`;
+
+  const sel = window.getSelection();
+  if (sel.rangeCount) {
+    const range = sel.getRangeAt(0);
+    range.deleteContents();
+    range.insertNode(item);
+    // Also add a blank line after so user can escape
+    const exit = document.createElement('div');
+    exit.innerHTML = '<br>';
+    item.after(exit);
+
+    const span = item.querySelector('.check-text');
+    placeCursorAtStart(span);
+  } else {
+    editor.appendChild(item);
+    const exit = document.createElement('div');
+    exit.innerHTML = '<br>';
+    editor.appendChild(exit);
+  }
+  markUnsaved();
+}
+
+function toggleHighlightDropdown() {
+  document.getElementById('highlightDropdown').classList.toggle('show');
+}
+
+function applyHighlight(color) {
+  const sel = window.getSelection();
+  if (!sel.rangeCount || sel.isCollapsed) {
+    document.getElementById('highlightDropdown').classList.remove('show');
+    return;
+  }
+  const range = sel.getRangeAt(0);
+  const mark = document.createElement('mark');
+  mark.setAttribute('data-color', color);
+  try {
+    range.surroundContents(mark);
+  } catch(e) {
+    // If range crosses element boundaries, extract and wrap
+    const fragment = range.extractContents();
+    mark.appendChild(fragment);
+    range.insertNode(mark);
+  }
+  document.getElementById('highlightDropdown').classList.remove('show');
+  markUnsaved();
+}
+
+function removeHighlight() {
+  const sel = window.getSelection();
+  if (!sel.rangeCount) return;
+  let node = sel.anchorNode;
+  if (node.nodeType === 3) node = node.parentElement;
+  // Walk up to find a mark
+  while (node && node !== editor) {
+    if (node.tagName === 'MARK') {
+      const parent = node.parentNode;
+      while (node.firstChild) parent.insertBefore(node.firstChild, node);
+      parent.removeChild(node);
+      break;
+    }
+    node = node.parentElement;
+  }
+  document.getElementById('highlightDropdown').classList.remove('show');
+  markUnsaved();
+}
+
+// ─── BLOCKQUOTE: toggle ───
+function insertBlockquote() {
+  const block = getActiveBlock();
+  if (block && block.tagName === 'BLOCKQUOTE') {
+    // Already in blockquote → revert to normal
+    document.execCommand('formatBlock', false, '<div>');
+  } else {
+    document.execCommand('formatBlock', false, '<blockquote>');
+  }
+  editor.focus();
+  markUnsaved();
+}
+
+// ─── CODE: inline toggle or block insert with escape ───
+function insertCode() {
+  const sel = window.getSelection();
+
+  // Check if already inside a <pre> → escape it
+  const block = getActiveBlock();
+  if (block && block.tagName === 'PRE') {
+    escapeBlock(block);
+    markUnsaved();
+    return;
+  }
+
+  // Check if cursor is inside an inline <code> → unwrap it
+  if (sel.rangeCount) {
+    let node = sel.anchorNode;
+    if (node.nodeType === 3) node = node.parentElement;
+    if (node.tagName === 'CODE' && node.parentElement.tagName !== 'PRE') {
+      const parent = node.parentNode;
+      while (node.firstChild) parent.insertBefore(node.firstChild, node);
+      parent.removeChild(node);
+      editor.focus();
+      markUnsaved();
+      return;
+    }
+  }
+
+  if (sel.rangeCount && !sel.isCollapsed) {
+    // Wrap selection in inline <code>
+    const range = sel.getRangeAt(0);
+    const code = document.createElement('code');
+    try {
+      range.surroundContents(code);
+    } catch(e) {
+      const fragment = range.extractContents();
+      code.appendChild(fragment);
+      range.insertNode(code);
+    }
+  } else {
+    // Insert a code block with an escape paragraph after
+    const pre = document.createElement('pre');
+    const code = document.createElement('code');
+    code.textContent = '// seu código aqui';
+    pre.appendChild(code);
+    const exit = document.createElement('div');
+    exit.innerHTML = '<br>';
+
+    const range = sel.getRangeAt(0);
+    range.deleteContents();
+    range.insertNode(exit);
+    range.insertNode(pre);
+
+    // Select the placeholder text
+    const textNode = code.firstChild;
+    const newRange = document.createRange();
+    newRange.selectNodeContents(code);
+    sel.removeAllRanges();
+    sel.addRange(newRange);
+  }
+  editor.focus();
+  markUnsaved();
+}
+
+function insertHR() {
+  document.execCommand('insertHTML', false, '<hr><div><br></div>');
+  editor.focus();
+  markUnsaved();
+}
+
+function insertImage() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      insertImageWrapped(ev.target.result, file.name);
+      markUnsaved();
+    };
+    reader.readAsDataURL(file);
+  };
+  input.click();
+}
+
+// ─── IMAGE WRAPPER: creates the img with size controls ───
+function createImageWrapper(src, alt = 'image', defaultSize = 'large') {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'img-wrapper';
+  wrapper.setAttribute('data-size', defaultSize);
+  wrapper.contentEditable = 'false';
+
+  const controls = document.createElement('div');
+  controls.className = 'img-controls';
+  controls.innerHTML = `
+    <button class="img-ctrl-btn" data-imgsize="small" title="25%">P</button>
+    <button class="img-ctrl-btn" data-imgsize="medium" title="50%">M</button>
+    <button class="img-ctrl-btn active" data-imgsize="large" title="75%">G</button>
+    <button class="img-ctrl-btn" data-imgsize="full" title="100%">100%</button>
+    <div class="img-ctrl-divider"></div>
+    <button class="img-ctrl-btn danger" data-imgdelete title="Remover">✕</button>
+  `;
+
+  // Set the correct active button for defaultSize
+  controls.querySelectorAll('[data-imgsize]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.imgsize === defaultSize);
+  });
+
+  const img = document.createElement('img');
+  img.src = src;
+  img.alt = alt;
+
+  wrapper.appendChild(controls);
+  wrapper.appendChild(img);
+
+  // Handle button clicks
+  controls.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const btn = e.target.closest('[data-imgsize]');
+    const delBtn = e.target.closest('[data-imgdelete]');
+
+    if (btn) {
+      const size = btn.dataset.imgsize;
+      wrapper.setAttribute('data-size', size);
+      controls.querySelectorAll('[data-imgsize]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      markUnsaved();
+    }
+
+    if (delBtn) {
+      const exit = document.createElement('div');
+      exit.innerHTML = '<br>';
+      wrapper.after(exit);
+      wrapper.remove();
+      placeCursorAtStart(exit);
+      markUnsaved();
+      showToast('Imagem removida');
+    }
+  });
+
+  return wrapper;
+}
+
+function insertImageWrapped(src, alt = 'image') {
+  const wrapper = createImageWrapper(src, alt, 'large');
+  const exit = document.createElement('div');
+  exit.innerHTML = '<br>';
+
+  const sel = window.getSelection();
+  if (sel.rangeCount) {
+    const range = sel.getRangeAt(0);
+    range.deleteContents();
+    range.insertNode(exit);
+    range.insertNode(wrapper);
+  } else {
+    editor.appendChild(wrapper);
+    editor.appendChild(exit);
+  }
+  editor.focus();
+}
+
+function insertLink() {
+  const url = prompt('URL do link:');
+  if (url) {
+    const sel = window.getSelection();
+    const text = sel.toString() || url;
+    document.execCommand('insertHTML', false, `<a href="${url}" target="_blank">${text}</a>`);
+    markUnsaved();
+  }
+}
+
+// ─── PASTE HANDLER (screenshots + plain text cleanup) ───
+editor.addEventListener('paste', (e) => {
+  const items = e.clipboardData.items;
+
+  // Check for images first
+  for (const item of items) {
+    if (item.type.startsWith('image/')) {
+      e.preventDefault();
+      const blob = item.getAsFile();
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        insertImageWrapped(ev.target.result, 'screenshot');
+        markUnsaved();
+        showToast('Imagem colada');
+      };
+      reader.readAsDataURL(blob);
+      return;
+    }
+  }
+});
+
+// ─── RE-ATTACH IMAGE WRAPPER EVENTS (for tab switching / content reload) ───
+function reattachImageWrappers() {
+  editor.querySelectorAll('.img-wrapper').forEach(wrapper => {
+    wrapper.contentEditable = 'false';
+    const controls = wrapper.querySelector('.img-controls');
+    if (!controls) return;
+
+    // Remove old listeners by cloning
+    const newControls = controls.cloneNode(true);
+    controls.replaceWith(newControls);
+
+    newControls.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const btn = e.target.closest('[data-imgsize]');
+      const delBtn = e.target.closest('[data-imgdelete]');
+
+      if (btn) {
+        wrapper.setAttribute('data-size', btn.dataset.imgsize);
+        newControls.querySelectorAll('[data-imgsize]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        markUnsaved();
+      }
+
+      if (delBtn) {
+        const exit = document.createElement('div');
+        exit.innerHTML = '<br>';
+        wrapper.after(exit);
+        wrapper.remove();
+        placeCursorAtStart(exit);
+        markUnsaved();
+        showToast('Imagem removida');
+      }
+    });
+  });
+}
+
+// ─── KEYBOARD SHORTCUTS ───
+editor.addEventListener('keydown', (e) => {
+
+  const sel = window.getSelection();
+  const node = sel.anchorNode;
+
+  // ─── CHECKLIST: Enter and Backspace handling ───
+  const checkItem = node?.closest?.('.checklist-item') || node?.parentElement?.closest?.('.checklist-item');
+
+  if (e.key === 'Enter' && checkItem) {
+    e.preventDefault();
+    const textSpan = checkItem.querySelector('.check-text');
+    const text = textSpan ? textSpan.textContent : '';
+
+    if (text.trim() === '') {
+      // Empty checklist item → escape: remove item and add normal paragraph
+      const exit = document.createElement('div');
+      exit.innerHTML = '<br>';
+      checkItem.after(exit);
+      checkItem.remove();
+      placeCursorAtStart(exit);
+    } else {
+      // Create new checklist item
+      const newItem = document.createElement('div');
+      newItem.className = 'checklist-item';
+      newItem.innerHTML = `<input type="checkbox" onchange="markUnsaved()"><span class="check-text" contenteditable="true"></span>`;
+      checkItem.after(newItem);
+      const span = newItem.querySelector('.check-text');
+      placeCursorAtStart(span);
+    }
+    markUnsaved();
+    return;
+  }
+
+  if (e.key === 'Backspace' && checkItem) {
+    const textSpan = checkItem.querySelector('.check-text');
+    const text = textSpan ? textSpan.textContent : '';
+    if (text === '') {
+      e.preventDefault();
+      const exit = document.createElement('div');
+      exit.innerHTML = '<br>';
+      checkItem.after(exit);
+      checkItem.remove();
+      placeCursorAtStart(exit);
+      markUnsaved();
+      return;
+    }
+  }
+
+  // ─── BLOCKQUOTE / PRE: Enter on empty line escapes ───
+  if (e.key === 'Enter' && !e.shiftKey) {
+    const block = getActiveBlock();
+    if (block && (block.tagName === 'BLOCKQUOTE')) {
+      const text = block.textContent;
+      // If the block only has whitespace or is empty, escape
+      if (text.trim() === '') {
+        e.preventDefault();
+        block.remove();
+        const exit = document.createElement('div');
+        exit.innerHTML = '<br>';
+        // Insert at cursor position in editor
+        if (sel.rangeCount) {
+          const range = sel.getRangeAt(0);
+          range.deleteContents();
+          range.insertNode(exit);
+        } else {
+          editor.appendChild(exit);
+        }
+        placeCursorAtStart(exit);
+        markUnsaved();
+        return;
+      }
+    }
+  }
+
+  // ─── Ctrl+S save ───
+  if (e.ctrlKey && e.key === 's') {
+    e.preventDefault();
+    saveCurrentTab();
+  }
+
+  // ─── Escape key: exit any special block ───
+  if (e.key === 'Escape') {
+    const block = getActiveBlock();
+    if (block) {
+      e.preventDefault();
+      escapeBlock(block);
+      markUnsaved();
+    }
+  }
+});
+
+// ─── STATS ───
+function updateStats() {
+  const text = editor.innerText || '';
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const chars = text.length;
+  document.getElementById('statusWords').textContent = `${words} palavras`;
+  document.getElementById('statusChars').textContent = `${chars} caracteres`;
+}
+
+editor.addEventListener('input', () => {
+  updateStats();
+  markUnsaved();
+});
+
+function markUnsaved() {
+  const tab = tabs.find(t => t.id === activeTab);
+  if (tab) tab.unsaved = true;
+  renderTabs();
+}
+
+function saveCurrentTab() {
+  const tab = tabs.find(t => t.id === activeTab);
+  if (tab) {
+    tab.content = editor.innerHTML;
+    tab.unsaved = false;
+    renderTabs();
+    showToast('Salvo!');
+  }
+}
+
+// ─── WORD COUNT MODAL ───
+function showWordCount() {
+  const text = editor.innerText || '';
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const chars = text.length;
+  const charsNoSpace = text.replace(/\s/g, '').length;
+  const paragraphs = text.split(/\n\n+/).filter(p => p.trim()).length;
+  const lines = text.split('\n').length;
+  const readTime = Math.max(1, Math.ceil(words / 200));
+
+  document.getElementById('modalWords').textContent = words;
+  document.getElementById('modalChars').textContent = chars;
+  document.getElementById('modalCharsNoSpace').textContent = charsNoSpace;
+  document.getElementById('modalParagraphs').textContent = paragraphs;
+  document.getElementById('modalLines').textContent = lines;
+  document.getElementById('modalReadTime').textContent = `${readTime} min`;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+// ─── EXPORT ───
+function htmlToMarkdown(el) {
+  let md = '';
+  el.childNodes.forEach(node => {
+    if (node.nodeType === 3) {
+      md += node.textContent;
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    const tag = node.tagName;
+    if (tag === 'H1') md += `# ${node.textContent}\n\n`;
+    else if (tag === 'H2') md += `## ${node.textContent}\n\n`;
+    else if (tag === 'H3') md += `### ${node.textContent}\n\n`;
+    else if (tag === 'BLOCKQUOTE') md += `> ${node.textContent}\n\n`;
+    else if (tag === 'PRE') md += `\`\`\`\n${node.textContent}\n\`\`\`\n\n`;
+    else if (tag === 'CODE') md += `\`${node.textContent}\``;
+    else if (tag === 'UL' || tag === 'OL') {
+      node.querySelectorAll('li').forEach((li, i) => {
+        md += tag === 'OL' ? `${i+1}. ${li.textContent}\n` : `- ${li.textContent}\n`;
+      });
+      md += '\n';
+    }
+    else if (tag === 'HR') md += `---\n\n`;
+    else if (tag === 'BR') md += '\n';
+    else if (tag === 'IMG') md += `![image](${node.src})\n\n`;
+    else if (tag === 'A') md += `[${node.textContent}](${node.href})`;
+    else if (node.classList?.contains('img-wrapper')) {
+      const img = node.querySelector('img');
+      if (img) md += `![image](${img.src})\n\n`;
+    }
+    else if (node.classList?.contains('checklist-item')) {
+      const checked = node.querySelector('input')?.checked ? 'x' : ' ';
+      const text = node.querySelector('.check-text')?.textContent || '';
+      md += `- [${checked}] ${text}\n`;
+    }
+    else if (tag === 'DIV' || tag === 'P') {
+      const inner = htmlToMarkdown(node);
+      md += inner + '\n';
+    }
+    else if (tag === 'B' || tag === 'STRONG') md += `**${node.textContent}**`;
+    else if (tag === 'I' || tag === 'EM') md += `*${node.textContent}*`;
+    else if (tag === 'U') md += `<u>${node.textContent}</u>`;
+    else if (tag === 'S' || tag === 'STRIKE' || tag === 'DEL') md += `~~${node.textContent}~~`;
+    else if (tag === 'MARK') md += `==${node.textContent}==`;
+    else md += node.textContent;
+  });
+  return md;
+}
+
+function exportAsMarkdown() {
+  const md = htmlToMarkdown(editor);
+  const blob = new Blob([md], { type: 'text/markdown' });
+  downloadBlob(blob, getTabName() + '.md');
+  showToast('Exportado como Markdown');
+}
+
+function exportAsHTML() {
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${getTabName()}</title><style>body{font-family:sans-serif;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.7;color:#222;}img{max-width:100%;border-radius:8px;}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:14px;}pre{background:#f5f5f5;padding:16px;border-radius:8px;overflow-x:auto;}blockquote{border-left:3px solid #7c6aef;padding-left:16px;color:#666;font-style:italic;}mark[data-color="yellow"]{background:rgba(251,191,36,0.3);}mark[data-color="green"]{background:rgba(74,222,128,0.3);}mark[data-color="blue"]{background:rgba(96,165,250,0.3);}mark[data-color="red"]{background:rgba(248,113,113,0.3);}</style></head><body>${editor.innerHTML}</body></html>`;
+  const blob = new Blob([html], { type: 'text/html' });
+  downloadBlob(blob, getTabName() + '.html');
+  showToast('Exportado como HTML');
+}
+
+function getTabName() {
+  const tab = tabs.find(t => t.id === activeTab);
+  return tab?.name || 'documento';
+}
+
+function downloadBlob(blob, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ─── FOCUS MODE ───
+function toggleFocusMode() {
+  document.body.classList.toggle('focus-mode');
+  showToast(document.body.classList.contains('focus-mode') ? 'Modo foco ativado' : 'Modo foco desativado');
+}
+
+// ─── PIN MODE ───
+function togglePin() {
+  // If running inside Electron, use the IPC bridge
+  if (window.blocoAPI) {
+    window.blocoAPI.togglePin();
+  } else {
+    // Fallback for browser: just toggle the visual mode
+    const pinned = document.body.classList.toggle('pin-mode');
+    document.getElementById('pinBtn').classList.toggle('pinned', pinned);
+    showToast(pinned ? 'Modo pinado (Electron: fixa na tela)' : 'Modo normal');
+  }
+}
+
+// Listen for pin state changes from Electron main process
+if (window.blocoAPI) {
+  window.blocoAPI.onPinChanged((isPinned) => {
+    document.body.classList.toggle('pin-mode', isPinned);
+    document.getElementById('pinBtn').classList.toggle('pinned', isPinned);
+    showToast(isPinned ? 'Pinado na tela' : 'Desafixado');
+  });
+}
+
+// ─── TOAST ───
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+// ─── CLOSE DROPDOWN ON OUTSIDE CLICK ───
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.highlight-dropdown') && !e.target.closest('[data-tooltip="Grifo / Highlight"]')) {
+    document.getElementById('highlightDropdown').classList.remove('show');
+  }
+});
+
+// ─── RENAME TAB ON DOUBLE CLICK ───
+document.getElementById('tabsBar').addEventListener('dblclick', (e) => {
+  const tabEl = e.target.closest('.tab');
+  if (!tabEl) return;
+  const id = parseInt(tabEl.dataset.id);
+  renameTab(id);
+});
+
+// ─── LINE GUTTER: purely decorative, scrolls with editor ───
+const lineGutterInner = document.getElementById('lineGutterInner');
+
+// Generate a fixed set of numbers — just for aesthetics
+(function buildGutter() {
+  let html = '';
+  for (let i = 1; i <= 200; i++) {
+    html += `<div class="line-gutter-num">${i}</div>`;
+  }
+  lineGutterInner.innerHTML = html;
+})();
+
+// Sync scroll position
+editor.addEventListener('scroll', () => {
+  lineGutterInner.style.transform = `translateY(${-editor.scrollTop}px)`;
+});
+
+// ─── INIT ───
+updateStats();
+editor.focus();
+</script>
+</body>
+</html>
