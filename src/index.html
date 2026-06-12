@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>meubloco.md</title>
+<title>bloco.md</title>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -144,6 +144,7 @@
   }
 
   .tab:hover { color: var(--text); }
+  .tab.dragging { opacity: 0.45; }
 
   .tab.active {
     color: var(--text);
@@ -204,6 +205,15 @@
     border-radius: 4px;
     outline: none;
     width: 120px;
+  }
+
+  .tab-path {
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 11px;
+    color: var(--text-dim);
+    opacity: 0.7;
   }
 
   .tab-add {
@@ -384,6 +394,8 @@
     overflow-x: hidden;
     word-wrap: break-word;
     overflow-wrap: break-word;
+    white-space: pre-wrap;
+    tab-size: 4;
   }
 
   .editor:empty::before {
@@ -641,6 +653,8 @@
     display: inline-block;
   }
 
+  .status-dot.unsaved { background: var(--yellow); }
+
   /* ─── CONTEXT MENU ─── */
   .context-menu {
     position: fixed;
@@ -699,6 +713,48 @@
   .toast.show {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
+  }
+
+  .paste-options {
+    position: fixed;
+    bottom: 78px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    z-index: 310;
+    opacity: 0;
+    transition: all 0.2s ease;
+  }
+
+  .paste-options.show {
+    display: flex;
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .paste-option-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .paste-option-btn:hover,
+  .paste-option-btn.active {
+    background: var(--surface-hover);
+    color: var(--text);
   }
 
   /* ─── WORD COUNT MODAL ─── */
@@ -848,10 +904,25 @@
 <!-- HEADER -->
 <div class="header">
   <div class="logo">
-    <div class="logo-icon">MB</div>
-    <div class="logo-text">meubloco<span>.md</span></div>
+    <div class="logo-text">bloco<span>.md</span></div>
   </div>
   <div class="header-actions">
+    <button class="header-btn" onclick="addTab()" data-tooltip="Nova aba">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      Novo
+    </button>
+    <button class="header-btn" onclick="openDocument()" data-tooltip="Abrir arquivo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+      Abrir
+    </button>
+    <button class="header-btn" onclick="saveCurrentTab()" data-tooltip="Salvar (Ctrl+S)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+      Salvar
+    </button>
+    <button class="header-btn" onclick="saveCurrentTab(true)" data-tooltip="Salvar como (Ctrl+Shift+S)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Salvar como
+    </button>
     <button class="header-btn pin-btn" id="pinBtn" onclick="togglePin()" data-tooltip="Pinar na tela">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5M9.5 2.1L6 6.6C5.4 7.4 5.8 8.5 6.7 8.8l2.8.9c.3.1.5.3.6.6l.9 2.8c.3.9 1.4 1.3 2.2.7L17.6 10c.9-.6 1-1.8.3-2.6L14.2 3.1c-.6-.8-1.8-.9-2.6-.3l-2.1 1.3z"/></svg>
       <span class="pin-label">Pinar</span>
@@ -994,18 +1065,20 @@
     id="editor"
     contenteditable="true"
     spellcheck="true"
-    data-placeholder="Comece a escrever... Cole screenshots com Ctrl+V"
+    data-placeholder="Comece a escrever..."
   ></div>
 </div>
 
 <!-- STATUS BAR -->
 <div class="statusbar">
   <div class="statusbar-left">
-    <span><span class="status-dot"></span></span>
+    <span><span class="status-dot" id="statusDot"></span></span>
     <span id="statusWords">0 palavras</span>
     <span id="statusChars">0 caracteres</span>
+    <span id="statusSave">Salvo</span>
   </div>
   <div class="statusbar-right">
+    <span id="statusFile">Sem arquivo</span>
     <span>UTF-8</span>
     <span>Markdown</span>
   </div>
@@ -1013,6 +1086,10 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
+<div class="paste-options" id="pasteOptions">
+  <button class="paste-option-btn active" onclick="keepPlainPaste()">Texto limpo</button>
+  <button class="paste-option-btn" onclick="replaceLastPasteWithFormatted()">Formatacao basica</button>
+</div>
 
 <!-- WORD COUNT MODAL -->
 <div class="modal-overlay" id="modalOverlay" onclick="this.classList.remove('show')">
@@ -1030,11 +1107,80 @@
 
 <script>
 // ─── STATE ───
-let tabs = [{ id: 1, name: 'Sem título', content: '', unsaved: false }];
+const AUTOSAVE_KEY = 'bloco-md:draft:v2';
 let activeTab = 1;
 let tabCounter = 1;
+let autosaveTimer = null;
+let tabs = [createTab()];
 
 const editor = document.getElementById('editor');
+
+function createTab(overrides = {}) {
+  tabCounter = Math.max(tabCounter || 1, overrides.id || 1);
+  return {
+    id: overrides.id || 1,
+    name: overrides.name || 'Sem titulo',
+    content: overrides.content || '',
+    filePath: overrides.filePath || null,
+    unsaved: overrides.unsaved || false,
+    lastSavedAt: overrides.lastSavedAt || null
+  };
+}
+
+function escapeHtml(value = '') {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function plainTextToHtml(text = '') {
+  if (!text) return '';
+  return escapeHtml(text).replace(/\n/g, '<br>');
+}
+
+function getActiveTab() {
+  return tabs.find(t => t.id === activeTab);
+}
+
+function getDisplayPath(filePath) {
+  if (!filePath) return 'Rascunho local';
+  return filePath.split(/[\\/]/).slice(-2).join('/');
+}
+
+function scheduleAutosave() {
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(saveDraftState, 250);
+}
+
+function saveDraftState() {
+  const current = getActiveTab();
+  if (current) current.content = editor.innerHTML;
+  localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({
+    tabs,
+    activeTab,
+    tabCounter
+  }));
+}
+
+function restoreDraftState() {
+  try {
+    const raw = localStorage.getItem(AUTOSAVE_KEY);
+    if (!raw) return;
+    const draft = JSON.parse(raw);
+    if (!Array.isArray(draft.tabs) || !draft.tabs.length) return;
+    tabs = draft.tabs.map(tab => createTab(tab));
+    activeTab = draft.activeTab || tabs[0].id;
+    tabCounter = draft.tabCounter || Math.max(...tabs.map(tab => tab.id));
+    const tab = getActiveTab() || tabs[0];
+    activeTab = tab.id;
+    editor.innerHTML = tab.content || '';
+  } catch (error) {
+    console.warn('Falha ao restaurar rascunho', error);
+  }
+}
 
 // ─── HELPER: find the closest block ancestor of the current selection ───
 function getActiveBlock() {
@@ -1080,17 +1226,44 @@ function renderTabs() {
     const el = document.createElement('div');
     el.className = `tab ${tab.id === activeTab ? 'active' : ''} ${tab.unsaved ? 'unsaved' : ''}`;
     el.dataset.id = tab.id;
+    el.draggable = true;
+    el.title = tab.filePath || 'Rascunho local';
     el.onclick = () => switchTab(tab.id);
     el.innerHTML = `
       <span class="dot"></span>
-      <span class="tab-name">${tab.name}</span>
+      <span class="tab-name">${escapeHtml(tab.name)}</span>
+      ${tab.filePath ? `<span class="tab-path">${escapeHtml(getDisplayPath(tab.filePath))}</span>` : ''}
       <span class="tab-rename" onclick="event.stopPropagation(); renameTab(${tab.id})" title="Renomear">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.85 0 114 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
       </span>
       <span class="tab-close" onclick="event.stopPropagation(); closeTab(${tab.id})">×</span>
     `;
+    el.addEventListener('dragstart', (event) => {
+      el.classList.add('dragging');
+      event.dataTransfer.setData('text/plain', String(tab.id));
+    });
+    el.addEventListener('dragend', () => el.classList.remove('dragging'));
+    el.addEventListener('dragover', (event) => event.preventDefault());
+    el.addEventListener('drop', (event) => {
+      event.preventDefault();
+      const fromId = Number(event.dataTransfer.getData('text/plain'));
+      reorderTabs(fromId, tab.id);
+    });
     bar.insertBefore(el, addBtn);
   });
+
+  updateDocumentStatus();
+}
+
+function reorderTabs(fromId, toId) {
+  if (!fromId || fromId === toId) return;
+  const fromIndex = tabs.findIndex(tab => tab.id === fromId);
+  const toIndex = tabs.findIndex(tab => tab.id === toId);
+  if (fromIndex < 0 || toIndex < 0) return;
+  const [moved] = tabs.splice(fromIndex, 1);
+  tabs.splice(toIndex, 0, moved);
+  renderTabs();
+  saveDraftState();
 }
 
 function renameTab(id) {
@@ -1116,6 +1289,7 @@ function renameTab(id) {
     const newName = input.value.trim() || currentName;
     tab.name = newName;
     renderTabs();
+    saveDraftState();
   }
 
   input.addEventListener('blur', finishRename);
@@ -1135,21 +1309,25 @@ function switchTab(id) {
   renderTabs();
   updateStats();
   reattachImageWrappers();
+  saveDraftState();
 }
 
 function addTab() {
   tabCounter++;
-  const tab = { id: tabCounter, name: 'Sem título', content: '', unsaved: false };
+  const tab = createTab({ id: tabCounter });
   tabs.push(tab);
   switchTab(tab.id);
   showToast('Nova aba criada');
 }
 
-function closeTab(id) {
+async function closeTab(id) {
   if (tabs.length === 1) return;
+  const tab = tabs.find(t => t.id === id);
+  if (tab?.unsaved && !confirm(`Fechar "${tab.name}" sem salvar?`)) return;
   tabs = tabs.filter(t => t.id !== id);
   if (activeTab === id) switchTab(tabs[tabs.length - 1].id);
   else renderTabs();
+  saveDraftState();
 }
 
 // ─── COMMANDS ───
@@ -1436,11 +1614,142 @@ function insertLink() {
   }
 }
 
-// ─── PASTE HANDLER (screenshots + plain text cleanup) ───
-editor.addEventListener('paste', (e) => {
-  const items = e.clipboardData.items;
+// ─── PASTE HANDLER (plain text first, screenshots as fallback) ───
+let pasteOptionsTimer = null;
+let lastPasteOptions = null;
 
-  // Check for images first
+function insertPlainText(text) {
+  const normalized = text.replace(/\r\n?/g, '\n');
+  document.execCommand('insertText', false, normalized);
+  editor.focus();
+  markUnsaved();
+  updateStats();
+}
+
+function isSafeHref(href) {
+  return /^(https?:|mailto:|#|\/)/i.test(href);
+}
+
+function cleanPastedNode(node) {
+  if (node.nodeType === Node.TEXT_NODE) {
+    return document.createTextNode(node.textContent);
+  }
+
+  if (node.nodeType !== Node.ELEMENT_NODE) {
+    return document.createDocumentFragment();
+  }
+
+  const tag = node.tagName.toLowerCase();
+  if (['script', 'style', 'meta', 'link', 'object', 'iframe'].includes(tag)) {
+    return document.createDocumentFragment();
+  }
+
+  if (['table', 'tbody', 'thead', 'tfoot'].includes(tag)) {
+    const fragment = document.createDocumentFragment();
+    node.querySelectorAll('tr').forEach(row => {
+      const div = document.createElement('div');
+      const cells = Array.from(row.querySelectorAll('th,td')).map(cell => cell.textContent.trim());
+      div.textContent = cells.join('\t');
+      fragment.appendChild(div);
+    });
+    return fragment;
+  }
+
+  const allowedTags = new Set([
+    'a', 'b', 'blockquote', 'br', 'code', 'del', 'div', 'em', 'h1', 'h2', 'h3',
+    'hr', 'i', 'li', 'mark', 'ol', 'p', 'pre', 's', 'span', 'strike', 'strong',
+    'u', 'ul'
+  ]);
+
+  const outputTag = tag === 'p' ? 'div' : tag;
+  const clean = allowedTags.has(tag)
+    ? document.createElement(outputTag)
+    : document.createDocumentFragment();
+
+  if (tag === 'a') {
+    const href = node.getAttribute('href') || '';
+    if (isSafeHref(href)) clean.setAttribute('href', href);
+    clean.setAttribute('target', '_blank');
+  }
+
+  if (tag === 'mark') {
+    clean.setAttribute('data-color', 'yellow');
+  }
+
+  node.childNodes.forEach(child => clean.appendChild(cleanPastedNode(child)));
+  return clean;
+}
+
+function sanitizePastedHtml(html) {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  const fragment = document.createDocumentFragment();
+  template.content.childNodes.forEach(node => fragment.appendChild(cleanPastedNode(node)));
+  const wrapper = document.createElement('div');
+  wrapper.appendChild(fragment);
+  return wrapper.innerHTML;
+}
+
+function insertBasicFormattedHtml(html) {
+  const cleanHtml = sanitizePastedHtml(html);
+  document.execCommand('insertHTML', false, cleanHtml);
+  editor.focus();
+  markUnsaved();
+  updateStats();
+}
+
+function showPasteOptions(html) {
+  const options = document.getElementById('pasteOptions');
+  lastPasteOptions = { html };
+  clearTimeout(pasteOptionsTimer);
+  options.classList.add('show');
+  pasteOptionsTimer = setTimeout(hidePasteOptions, 5500);
+}
+
+function hidePasteOptions() {
+  document.getElementById('pasteOptions').classList.remove('show');
+  lastPasteOptions = null;
+}
+
+function keepPlainPaste() {
+  hidePasteOptions();
+}
+
+function replaceLastPasteWithFormatted() {
+  if (!lastPasteOptions?.html) return;
+  document.execCommand('undo');
+  insertBasicFormattedHtml(lastPasteOptions.html);
+  hidePasteOptions();
+  showToast('Colado com formatacao basica');
+}
+
+// Ctrl+V behaves like a text editor: text wins over images/HTML.
+// Hold Alt while pasting to keep basic structure without external colors/styles.
+editor.addEventListener('paste', (e) => {
+  const data = e.clipboardData;
+  const text = data.getData('text/plain');
+  const html = data.getData('text/html');
+  const wantsBasicFormatting = e.altKey && html;
+
+  if (wantsBasicFormatting) {
+    e.preventDefault();
+    insertBasicFormattedHtml(html);
+    hidePasteOptions();
+    showToast('Colado com formatacao basica');
+    return;
+  }
+
+  if (text) {
+    e.preventDefault();
+    insertPlainText(text);
+    showToast(text.includes('\t') ? 'Celulas coladas como texto' : 'Texto colado sem formatacao');
+    if (html) showPasteOptions(html);
+    return;
+  }
+
+  const items = data.items;
+
+  // Images are accepted only when there is no text representation.
   for (const item of items) {
     if (item.type.startsWith('image/')) {
       e.preventDefault();
@@ -1570,9 +1879,9 @@ editor.addEventListener('keydown', (e) => {
   }
 
   // ─── Ctrl+S save ───
-  if (e.ctrlKey && e.key === 's') {
+  if (e.ctrlKey && e.key.toLowerCase() === 's') {
     e.preventDefault();
-    saveCurrentTab();
+    saveCurrentTab(e.shiftKey);
   }
 
   // ─── Escape key: exit any special block ───
@@ -1583,6 +1892,28 @@ editor.addEventListener('keydown', (e) => {
       escapeBlock(block);
       markUnsaved();
     }
+  }
+});
+
+document.addEventListener('keydown', async (e) => {
+  if (e.defaultPrevented || !e.ctrlKey) return;
+  const key = e.key.toLowerCase();
+
+  if (key === 'n') {
+    e.preventDefault();
+    addTab();
+  } else if (key === 'o') {
+    e.preventDefault();
+    await openDocument();
+  } else if (key === 's' && e.shiftKey) {
+    e.preventDefault();
+    await saveCurrentTab(true);
+  } else if (key === 's') {
+    e.preventDefault();
+    await saveCurrentTab();
+  } else if (key === 'w') {
+    e.preventDefault();
+    await closeTab(activeTab);
   }
 });
 
@@ -1601,19 +1932,133 @@ editor.addEventListener('input', () => {
 });
 
 function markUnsaved() {
-  const tab = tabs.find(t => t.id === activeTab);
-  if (tab) tab.unsaved = true;
-  renderTabs();
-}
-
-function saveCurrentTab() {
-  const tab = tabs.find(t => t.id === activeTab);
+  const tab = getActiveTab();
   if (tab) {
     tab.content = editor.innerHTML;
-    tab.unsaved = false;
-    renderTabs();
-    showToast('Salvo!');
+    tab.unsaved = true;
   }
+  renderTabs();
+  scheduleAutosave();
+}
+
+function updateDocumentStatus() {
+  const tab = getActiveTab();
+  if (!tab) return;
+  document.getElementById('statusSave').textContent = tab.unsaved ? 'Nao salvo' : 'Salvo';
+  document.getElementById('statusFile').textContent = getDisplayPath(tab.filePath);
+  document.getElementById('statusDot').classList.toggle('unsaved', tab.unsaved);
+  document.title = `${tab.unsaved ? '* ' : ''}${tab.name} - bloco.md`;
+}
+
+function getExportHtml() {
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${escapeHtml(getTabName())}</title><style>body{font-family:sans-serif;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.7;color:#222;}img{max-width:100%;border-radius:8px;}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:14px;}pre{background:#f5f5f5;padding:16px;border-radius:8px;overflow-x:auto;}blockquote{border-left:3px solid #7c6aef;padding-left:16px;color:#666;font-style:italic;}mark[data-color="yellow"]{background:rgba(251,191,36,0.3);}mark[data-color="green"]{background:rgba(74,222,128,0.3);}mark[data-color="blue"]{background:rgba(96,165,250,0.3);}mark[data-color="red"]{background:rgba(248,113,113,0.3);}</style></head><body>${editor.innerHTML}</body></html>`;
+}
+
+function imageExtensionFromMime(mime) {
+  const map = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp' };
+  return map[mime] || 'png';
+}
+
+function markdownPayloadWithAssets() {
+  const clone = editor.cloneNode(true);
+  const assets = [];
+  let counter = 1;
+
+  clone.querySelectorAll('img').forEach(img => {
+    const match = img.src.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+    if (!match) return;
+    const extension = imageExtensionFromMime(match[1]);
+    const token = `__BLOCO_IMAGE_${Date.now()}_${counter}__`;
+    const alt = (img.alt || `imagem-${counter}`).replace(/\.[a-z0-9]+$/i, '');
+    const safeAlt = alt.replace(/[<>:"/\\|?*\x00-\x1F]/g, '-').replace(/\s+/g, '-').slice(0, 48) || `imagem-${counter}`;
+    assets.push({
+      token,
+      name: `${String(counter).padStart(2, '0')}-${safeAlt}.${extension}`,
+      data: match[2]
+    });
+    img.setAttribute('src', token);
+    counter++;
+  });
+
+  return {
+    markdown: htmlToMarkdown(clone),
+    assets
+  };
+}
+
+function getSavePayload(saveAs = false) {
+  const tab = getActiveTab();
+  const md = markdownPayloadWithAssets();
+  return {
+    filePath: tab?.filePath || null,
+    saveAs,
+    defaultName: getTabName(),
+    markdown: md.markdown,
+    assets: md.assets,
+    html: getExportHtml(),
+    text: editor.innerText || ''
+  };
+}
+
+async function saveCurrentTab(saveAs = false) {
+  const tab = getActiveTab();
+  if (!tab) return false;
+  tab.content = editor.innerHTML;
+
+  if (!window.blocoAPI?.saveFile) {
+    exportAsMarkdown();
+    return true;
+  }
+
+  const result = await window.blocoAPI.saveFile(getSavePayload(saveAs));
+  if (!result) return false;
+
+  tab.filePath = result.filePath;
+  tab.name = result.name || tab.name;
+  tab.unsaved = false;
+  tab.lastSavedAt = Date.now();
+  renderTabs();
+  saveDraftState();
+  showToast('Salvo!');
+  return true;
+}
+
+async function openDocument() {
+  if (!window.blocoAPI?.openFile) return;
+  const result = await window.blocoAPI.openFile();
+  if (!result) return;
+
+  const existing = tabs.find(tab => tab.filePath === result.filePath);
+  if (existing) {
+    switchTab(existing.id);
+    return;
+  }
+
+  const content = result.extension === '.html'
+    ? sanitizePastedHtml(result.content)
+    : plainTextToHtml(result.content);
+
+  tabCounter++;
+  const tab = createTab({
+    id: tabCounter,
+    name: result.name,
+    content,
+    filePath: result.filePath,
+    unsaved: false,
+    lastSavedAt: Date.now()
+  });
+
+  tabs.push(tab);
+  switchTab(tab.id);
+  showToast('Arquivo aberto');
+}
+
+async function confirmAppClose() {
+  const current = getActiveTab();
+  if (current) current.content = editor.innerHTML;
+  const dirty = tabs.filter(tab => tab.unsaved);
+  if (!dirty.length) return true;
+  return confirm(`${dirty.length} documento(s) com alteracoes nao salvas. Fechar mesmo assim?`);
 }
 
 // ─── WORD COUNT MODAL ───
@@ -1659,11 +2104,11 @@ function htmlToMarkdown(el) {
     }
     else if (tag === 'HR') md += `---\n\n`;
     else if (tag === 'BR') md += '\n';
-    else if (tag === 'IMG') md += `![image](${node.src})\n\n`;
+    else if (tag === 'IMG') md += `![image](${node.getAttribute('src') || node.src})\n\n`;
     else if (tag === 'A') md += `[${node.textContent}](${node.href})`;
     else if (node.classList?.contains('img-wrapper')) {
       const img = node.querySelector('img');
-      if (img) md += `![image](${img.src})\n\n`;
+      if (img) md += `![image](${img.getAttribute('src') || img.src})\n\n`;
     }
     else if (node.classList?.contains('checklist-item')) {
       const checked = node.querySelector('input')?.checked ? 'x' : ' ';
@@ -1692,7 +2137,7 @@ function exportAsMarkdown() {
 }
 
 function exportAsHTML() {
-  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${getTabName()}</title><style>body{font-family:sans-serif;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.7;color:#222;}img{max-width:100%;border-radius:8px;}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:14px;}pre{background:#f5f5f5;padding:16px;border-radius:8px;overflow-x:auto;}blockquote{border-left:3px solid #7c6aef;padding-left:16px;color:#666;font-style:italic;}mark[data-color="yellow"]{background:rgba(251,191,36,0.3);}mark[data-color="green"]{background:rgba(74,222,128,0.3);}mark[data-color="blue"]{background:rgba(96,165,250,0.3);}mark[data-color="red"]{background:rgba(248,113,113,0.3);}</style></head><body>${editor.innerHTML}</body></html>`;
+  const html = getExportHtml();
   const blob = new Blob([html], { type: 'text/html' });
   downloadBlob(blob, getTabName() + '.html');
   showToast('Exportado como HTML');
@@ -1780,7 +2225,11 @@ editor.addEventListener('scroll', () => {
 });
 
 // ─── INIT ───
+restoreDraftState();
+renderTabs();
+reattachImageWrappers();
 updateStats();
+updateDocumentStatus();
 editor.focus();
 </script>
 </body>

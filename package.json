@@ -1,6 +1,6 @@
 {
   "name": "bloco-md",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Bloco de notas moderno com suporte a Markdown, checklists, screenshots e mais.",
   "main": "main.js",
   "author": "Bloco.md",
@@ -17,7 +17,7 @@
   },
   "build": {
     "appId": "com.blocomd.app",
-    "productName": "Bloco.md",
+    "productName": "bloco.md",
     "directories": {
       "output": "dist"
     },
@@ -44,7 +44,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Bloco.md",
+      "shortcutName": "bloco.md",
       "installerLanguages": [
         "pt_BR",
         "en_US"
